@@ -1,0 +1,111 @@
+{
+  "title": "CKA Mock Exam - Full (17 questions)",
+  "description": "All 17 exam-style questions in 120 minutes, with automatic grading and solutions",
+  "details": {
+    "intro": {
+      "title": "Start here",
+      "text": "intro.md",
+      "background": "background.sh",
+      "foreground": "foreground.sh"
+    },
+    "steps": [
+      {
+        "title": "Q1 | Pods are not being scheduled (8 points)",
+        "text": "q1.md"
+      },
+      {
+        "title": "Q2 | Node is NotReady (8 points)",
+        "text": "q2.md"
+      },
+      {
+        "title": "Q3 | RBAC for a release bot (5 points)",
+        "text": "q3.md"
+      },
+      {
+        "title": "Q4 | Logging sidecar (5 points)",
+        "text": "q4.md"
+      },
+      {
+        "title": "Q5 | NetworkPolicy (7 points)",
+        "text": "q5.md"
+      },
+      {
+        "title": "Q6 | StorageClass and dynamic volume (5 points)",
+        "text": "q6.md"
+      },
+      {
+        "title": "Q7 | Unreachable Service (7 points)",
+        "text": "q7.md"
+      },
+      {
+        "title": "Q8 | Helm (5 points)",
+        "text": "q8.md"
+      },
+      {
+        "title": "Q9 | CustomResourceDefinition (5 points)",
+        "text": "q9.md"
+      },
+      {
+        "title": "Q10 | Migrate an Ingress to Gateway API (7 points)",
+        "text": "q10.md"
+      },
+      {
+        "title": "Q11 | Custom DNS name in CoreDNS (6 points)",
+        "text": "q11.md"
+      },
+      {
+        "title": "Q12 | Kustomize overlay (5 points)",
+        "text": "q12.md"
+      },
+      {
+        "title": "Q13 | HorizontalPodAutoscaler (5 points)",
+        "text": "q13.md"
+      },
+      {
+        "title": "Q14 | Priority and spreading over nodes (5 points)",
+        "text": "q14.md"
+      },
+      {
+        "title": "Q15 | Volume that does not bind (5 points)",
+        "text": "q15.md"
+      },
+      {
+        "title": "Q16 | Application that does not start (7 points)",
+        "text": "q16.md"
+      },
+      {
+        "title": "Q17 | Join command for a new worker (5 points)",
+        "text": "q17.md"
+      },
+      {
+        "title": "Score and solutions",
+        "text": "solutions.md"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    },
+    "assets": {
+      "host01": [
+        {
+          "file": "exam",
+          "target": "/opt/cka-mock",
+          "chmod": "+x"
+        },
+        {
+          "file": "checks.sh",
+          "target": "/opt/cka-mock",
+          "chmod": "+x"
+        },
+        {
+          "file": "setup.sh",
+          "target": "/opt/cka-mock",
+          "chmod": "+x"
+        }
+      ]
+    }
+  },
+  "backend": {
+    "imageid": "kubernetes-kubeadm-2nodes"
+  }
+}

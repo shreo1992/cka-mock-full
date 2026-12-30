@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# CKA mock exam helper: exam score | exam check N | exam list | exam time
+DIR=${CKA_DIR:-/opt/cka-mock}
+LIMIT_MIN=55
+PASS=66
+k() { kubectl --request-timeout=8s "$@" 2>/dev/null; }
+sshn() { ssh -o BatchMode=yes -o ConnectTimeout=4 -o StrictHostKeyChecking=no node01 "$@" 2>/dev/null; }
+
+G=$'\e[32m'; R=$'\e[31m'; B=$'\e[1m'; N=$'\e[0m'
+[ -t 1 ] || { G=; R=; B=; N=; }
+
+_ok() { OK=$((OK + 1)); TOTAL=$((TOTAL + 1)); echo "   ${G}PASS${N}  $1"; }
+_no() { TOTAL=$((TOTAL + 1)); echo "   ${R}FAIL${N}  $1"; }
+# ck "description" 'bash expression'
+ck() {
+  if [ "$BLOCKED" = 0 ] && eval "$2" >/dev/null 2>&1; then _ok "$1"; else _no "$1"; fi
+}
+# gate: like ck, but when it fails every later check of the question fails too
+gate() {
+  local before=$OK
+  ck "$1" "$2"
+  [ "$OK" -gt "$before" ] || BLOCKED=1
+}
+
+# shellcheck source=/dev/null
+. "$DIR/checks.sh"
+
+grade() { # question number -> sets SCORE
+  OK=0; TOTAL=0; BLOCKED=0
+  echo "${B}Q$1  ${TITLE[$1]}${N}"
+  "q$1"
+  SCORE=$(awk -v o="$OK" -v t="$TOTAL" -v p="${POINTS[$1]}" 'BEGIN{printf "%.1f", t ? p*o/t : 0}')
+  echo "   ${B}$SCORE / ${POINTS[$1]}${N}"
+}
+
+timeleft() {
+  [ -f "$DIR/start" ] || { echo "The exam environment is still being prepared."; return; }
+  local left=$(( $(cat "$DIR/start") + LIMIT_MIN * 60 - $(date +%s) ))
+  if [ "$left" -gt 0 ]; then echo "Time left: $((left / 60)) min $((left % 60)) s"
+  else echo "Time is up (by $(( -left / 60 )) min). Run: exam score"; fi
+}
+
+case "${1:-}" in
+  score)
+    sum=0; max=0
+    for i in $(seq 1 "$COUNT"); do
+      grade "$i"
+      sum=$(awk -v a="$sum" -v b="$SCORE" 'BEGIN{print a+b}')
+      max=$((max + POINTS[i]))
+    done
+    pct=$(awk -v a="$sum" -v m="$max" 'BEGIN{printf "%.0f", 100*a/m}')
+    echo
+    echo "${B}TOTAL: $sum / $max points ($pct%)  -  pass mark is $PASS%${N}"
+    if [ "$pct" -ge "$PASS" ]; then echo "${G}PASSED${N}"; else echo "${R}NOT PASSED YET${N}"; fi
+    timeleft ;;
+  check)
+    if [[ "${2:-}" =~ ^[0-9]+$ ]] && [ "$2" -ge 1 ] && [ "$2" -le "$COUNT" ]; then grade "$2"
+    else echo "Usage: exam check <1-$COUNT>"; exit 1; fi ;;
+  list) for i in $(seq 1 "$COUNT"); do printf 'Q%-2s %2s points  %s\n' "$i" "${POINTS[$i]}" "${TITLE[$i]}"; done ;;
+  time) timeleft ;;
+  *) echo "Usage: exam score | exam check <n> | exam list | exam time" ;;
+esac
